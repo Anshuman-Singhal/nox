@@ -14,9 +14,8 @@
 
 from __future__ import annotations
 
-__lazy_modules__ = {"copy", "functools", "inspect", "types"}
+__lazy_modules__ = {"functools", "inspect", "types"}
 
-import copy
 import functools
 import inspect
 import types
@@ -48,8 +47,13 @@ def _copy_func(src: T, name: str | None = None) -> T:
         argdefs=src.__defaults__,
         closure=src.__closure__,
     )
-    dst.__dict__.update(copy.deepcopy(src.__dict__))
     dst = functools.update_wrapper(dst, src)  # type: ignore[assignment]
+    if name is not None:
+        # update_wrapper copies __name__ and __qualname__ from src, which
+        # would undo the new name passed to FunctionType above.
+        dst.__name__ = name
+        if dst.__qualname__.endswith(src.__name__):
+            dst.__qualname__ = dst.__qualname__[: -len(src.__name__)] + name
     dst.__kwdefaults__ = src.__kwdefaults__
     return cast("T", dst)
 

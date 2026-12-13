@@ -96,6 +96,21 @@ def test_session_decorator_allow_parallel() -> None:
     assert concurrent.copy("copied").allow_parallel is True
 
 
+def test_session_copy_with_new_name() -> None:
+    @registry.session_decorator
+    def unit_tests(session: nox.Session) -> None:
+        pass
+
+    copied = unit_tests.copy("copied_tests")
+
+    assert copied.name == "copied_tests"
+    assert copied.__name__ == "copied_tests"
+    assert copied.func.__name__ == "copied_tests"
+    assert copied.func.__qualname__.endswith("copied_tests")
+    # The original keeps its name.
+    assert unit_tests.__name__ == "unit_tests"
+
+
 def test_session_decorator_py_alias() -> None:
     @registry.session_decorator(py=["3.5", "3.6"])
     def unit_tests(session: nox.Session) -> None:
